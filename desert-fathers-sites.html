@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desert Fathers Sites: Nitria, Kellis, and Scetis</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            overflow: hidden;
+        }
+
+        #map {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 1000;
+            max-width: 350px;
+            border: 3px solid #8b7355;
+        }
+
+        .info-panel h2 {
+            color: #5a4232;
+            font-size: 24px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #8b7355;
+            padding-bottom: 10px;
+        }
+
+        .site-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .site-item {
+            padding: 12px;
+            margin: 10px 0;
+            background: #f9f5f0;
+            border-left: 4px solid #8b7355;
+            border-radius: 5px;
+        }
+
+        .site-name {
+            font-weight: bold;
+            color: #5a4232;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .site-description {
+            font-size: 13px;
+            color: #6b5d52;
+            line-height: 1.5;
+            margin-top: 5px;
+        }
+
+        .site-coords {
+            font-size: 11px;
+            color: #8b7355;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .legend {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #d4c4b0;
+        }
+
+        .legend-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #5a4232;
+            margin-bottom: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            font-size: 13px;
+            color: #6b5d52;
+        }
+
+        .legend-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid #5a4232;
+        }
+
+        .legend-icon.nitria {
+            background-color: #c44536;
+        }
+
+        .legend-icon.kellis {
+            background-color: #3a7ca5;
+        }
+
+        .legend-icon.scetis {
+            background-color: #81b29a;
+        }
+
+        /* Custom marker popup styling */
+        .leaflet-popup-content-wrapper {
+            background: #f9f5f0;
+            border: 2px solid #8b7355;
+            border-radius: 8px;
+            font-family: 'Georgia', serif;
+        }
+
+        .leaflet-popup-content {
+            margin: 15px;
+        }
+
+        .popup-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #5a4232;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #8b7355;
+            padding-bottom: 8px;
+        }
+
+        .popup-content {
+            font-size: 14px;
+            color: #6b5d52;
+            line-height: 1.6;
+        }
+
+        .popup-content p {
+            margin: 8px 0;
+        }
+
+        .popup-coords {
+            font-size: 12px;
+            color: #8b7355;
+            font-style: italic;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #d4c4b0;
+        }
+
+        .attribution {
+            font-size: 11px;
+            color: #8b7355;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #d4c4b0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <div class="info-panel">
+        <h2>Desert Fathers Sites</h2>
+        <p style="font-size: 14px; color: #6b5d52; line-height: 1.6; margin-bottom: 15px;">
+            Three major monastic settlements in the Egyptian desert during Late Antiquity (4th-5th centuries CE).
+        </p>
+
+        <ul class="site-list">
+            <li class="site-item">
+                <div class="site-name">Nitria (Wadi el-Natrun)</div>
+                <div class="site-description">
+                    Founded c. 330 CE. Home to thousands of monks in its heyday. Known for its balance
+                    of communal and solitary life.
+                </div>
+            </li>
+            <li class="site-item">
+                <div class="site-name">Kellia (The Cells)</div>
+                <div class="site-description">
+                    Located between Nitria and Scetis. Consisted of hundreds of monastic cells spread
+                    across the desert, representing semi-eremitic monasticism.
+                </div>
+            </li>
+            <li class="site-item">
+                <div class="site-name">Scetis (Wadi el-Natrun)</div>
+                <div class="site-description">
+                    Founded c. 330 CE. The most remote of the three. Famous for extreme asceticism
+                    and the Sayings of the Desert Fathers.
+                </div>
+            </li>
+        </ul>
+
+        <div class="legend">
+            <div class="legend-title">Sites</div>
+            <div class="legend-item">
+                <div class="legend-icon nitria"></div>
+                <span>Nitria</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon kellis"></div>
+                <span>Kellia</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon scetis"></div>
+                <span>Scetis</span>
+            </div>
+        </div>
+
+        <div class="attribution">
+            Map tiles: <a href="http://awmc.unc.edu/wordpress/tiles/map-tile-information/" target="_blank" style="color: #8b7355;">AWMC</a> Barrington Atlas
+            <br>
+            Coordinates: <a href="https://pleiades.stoa.org/" target="_blank" style="color: #8b7355;">Pleiades Gazetteer</a>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialize map centered on Western Desert region
+        const map = L.map('map', {
+            center: [29.5, 30.3],
+            zoom: 7,
+            minZoom: 5,
+            maxZoom: 11
+        });
+
+        // Add Barrington Atlas tile layer
+        L.tileLayer('https://dh.gu.se/tiles/imperium/{z}/{x}/{y}.png', {
+            attribution: 'Map tiles: <a href="http://awmc.unc.edu/wordpress/tiles/">AWMC</a> & <a href="http://dh.gu.se/beata/">BEATA</a>',
+            maxZoom: 11,
+            minZoom: 4
+        }).addTo(map);
+
+        // Desert Fathers sites with corrected coordinates
+        const sites = [
+            {
+                name: 'Nitria',
+                pleiades: 'https://pleiades.stoa.org/places/727156',
+                lat: 30.926512,
+                lon: 30.386142,
+                color: '#c44536',
+                description: 'Nitria (modern Wadi el-Natrun) was one of the earliest and largest monastic settlements in Egypt. Founded around 330 CE by Saint Amun, it housed thousands of monks at its peak. The settlement represented a middle way between communal cenobitic monasticism and the extreme isolation of anchorites.',
+                founded: 'c. 330 CE',
+                founder: 'Saint Amun',
+                population: '~5,000 monks at peak'
+            },
+            {
+                name: 'Kellia',
+                pleiades: 'https://pleiades.stoa.org/places/776189',
+                lat: 30.776003,
+                lon: 30.368868,
+                color: '#3a7ca5',
+                description: 'Kellia (also known as "The Cells") was a major monastic settlement in the Nitrian Desert, located between Nitria and Scetis. It consisted of hundreds of individual monastic cells spread across the desert, representing a semi-eremitic lifestyle.',
+                founded: '4th century CE',
+                significance: 'Hundreds of monastic cells',
+                community: 'Semi-eremitic monks'
+            },
+            {
+                name: 'Scetis',
+                pleiades: 'https://pleiades.stoa.org/places/727182',
+                lat: 30.4548657061,
+                lon: 30.2215390506,
+                color: '#81b29a',
+                description: 'Scetis (Shiheet, modern Wadi el-Natrun) was the most remote and austere of the desert monastic settlements. Founded around 330 CE by Saint Macarius the Great, it became synonymous with extreme asceticism. Many of the Sayings of the Desert Fathers originated here.',
+                founded: 'c. 330 CE',
+                founder: 'Saint Macarius the Great',
+                character: 'Extreme asceticism, deep solitude'
+            }
+        ];
+
+        // Add markers for each site
+        sites.forEach(site => {
+            // Create custom icon
+            const icon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="
+                    background-color: ${site.color};
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 50%;
+                    border: 3px solid white;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+                "></div>`,
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            });
+
+            // Create popup content
+            const popupContent = `
+                <div class="popup-title">${site.name}</div>
+                <div class="popup-content">
+                    <p>${site.description}</p>
+                    ${site.founded ? `<p><strong>Founded:</strong> ${site.founded}</p>` : ''}
+                    ${site.founder ? `<p><strong>Founder:</strong> ${site.founder}</p>` : ''}
+                    ${site.population ? `<p><strong>Population:</strong> ${site.population}</p>` : ''}
+                    ${site.significance ? `<p><strong>Significance:</strong> ${site.significance}</p>` : ''}
+                    ${site.community ? `<p><strong>Community:</strong> ${site.community}</p>` : ''}
+                    ${site.character ? `<p><strong>Character:</strong> ${site.character}</p>` : ''}
+                    <div class="popup-coords">
+                        Coordinates: ${site.lat.toFixed(4)}°N, ${site.lon.toFixed(4)}°E
+                        <br>
+                        <a href="${site.pleiades}" target="_blank" style="color: #8b7355;">View in Pleiades</a>
+                    </div>
+                </div>
+            `;
+
+            // Add marker
+            const marker = L.marker([site.lat, site.lon], { icon: icon })
+                .bindPopup(popupContent, {
+                    maxWidth: 400,
+                    className: 'custom-popup'
+                })
+                .addTo(map);
+
+            // Add label
+            L.marker([site.lat, site.lon], {
+                icon: L.divIcon({
+                    className: 'site-label',
+                    html: `<div style="
+                        font-family: Georgia, serif;
+                        font-size: 14px;
+                        font-weight: bold;
+                        color: #5a4232;
+                        text-shadow:
+                            -1px -1px 0 white,
+                            1px -1px 0 white,
+                            -1px 1px 0 white,
+                            1px 1px 0 white,
+                            0 0 3px white;
+                        white-space: nowrap;
+                        pointer-events: none;
+                    ">${site.name}</div>`,
+                    iconSize: [100, 20],
+                    iconAnchor: [50, -15]
+                }),
+                interactive: false
+            }).addTo(map);
+        });
+
+        // Draw connecting lines to show approximate distances
+        const latlngs = sites.map(s => [s.lat, s.lon]);
+
+        // Add subtle connecting lines
+        L.polyline([
+            [sites[0].lat, sites[0].lon], // Nitria
+            [sites[2].lat, sites[2].lon]  // Scetis
+        ], {
+            color: '#8b7355',
+            weight: 2,
+            opacity: 0.4,
+            dashArray: '5, 10'
+        }).addTo(map);
+    </script>
+</body>
+</html>
